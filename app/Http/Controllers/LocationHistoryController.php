@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\location_history;
-use App\Models\Location;
+use App\Models\location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -17,7 +17,7 @@ class LocationHistoryController extends Controller
         $collection_history = location_history::all();
         $isSqlite = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite';
         $yearGroup = $isSqlite ? "strftime('%Y-%m-01', created_at)" : 'DATE_FORMAT(created_at, "%Y-%m-01")';
-        
+
         $areaChartData = $this->buildAreaChartData();
         $collection_LastYear = location_history::selectRaw("$yearGroup as created_at, SUM(weight_plastik) as plastik, SUM(weight_logam) as logam, SUM(weight_kertas) as kertas, SUM(weight_botolPlastik) as botolPlastik, SUM(weight_kaca) as kaca, SUM(weight_residu) as residu, SUM(weight_plastik + weight_logam + weight_kertas + weight_botolPlastik + weight_kaca + weight_residu) as total_weight")
             ->groupByRaw($yearGroup)
@@ -45,11 +45,20 @@ class LocationHistoryController extends Controller
         ];
 
         $lastMonth = Carbon::now()->subMonth();
-        $top3Locations = Location::monthlyResiduRankings($lastMonth)->take(3);
+        $top3Locations = location::monthlyResiduRankings($lastMonth)->take(3);
         $monthNames = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+            1 => 'Januari',
+            2 => 'Februari',
+            3 => 'Maret',
+            4 => 'April',
+            5 => 'Mei',
+            6 => 'Juni',
+            7 => 'Juli',
+            8 => 'Agustus',
+            9 => 'September',
+            10 => 'Oktober',
+            11 => 'November',
+            12 => 'Desember'
         ];
         $lastMonthName = $monthNames[$lastMonth->month];
 
@@ -107,12 +116,12 @@ class LocationHistoryController extends Controller
         ];
 
         return view('publicHome', compact(
-            'collection_history', 
-            'collection_LastYear', 
-            'formated_date', 
-            'currentMonth_Comp', 
-            'monthlySeries', 
-            'wasteTypeLabels', 
+            'collection_history',
+            'collection_LastYear',
+            'formated_date',
+            'currentMonth_Comp',
+            'monthlySeries',
+            'wasteTypeLabels',
             'areaChartData',
             'top3Locations',
             'lastMonthName',
